@@ -8,10 +8,11 @@ ns.Defaults = {
   level_up  = { enabled = false, milestones_only = false },
   -- Post if quality >= min_quality (3 = rare/blue) OR the stack's total
   -- vendor value >= min_vendor_value (copper; 10000 = 1g).
-  -- rares_boe_only: a rare (quality 3) posts only if it is Bind on Equip
-  -- (or the client doesn't say: an unknown bind type counts as BoE).
+  -- rares_boe_only (off by default): a rare (quality 3) posts only if it is
+  -- Bind on Equip (or the client doesn't say: an unknown bind type counts as
+  -- BoE). Off, a blue boss drop that binds on pickup posts like any other.
   -- Legendaries post whenever they are gear, never when they aren't.
-  loot      = { enabled = false, min_quality = 3, min_vendor_value = 10000, rares_boe_only = true },
+  loot      = { enabled = false, min_quality = 3, min_vendor_value = 10000, rares_boe_only = false },
   death     = { enabled = false },
   quest     = { enabled = false },
   -- first_kill_only: post each boss only the first time this character kills it.
