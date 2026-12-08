@@ -183,8 +183,12 @@ Rules:
   the player turned it on (`general.group`, off by default; `/doink group
   on|off`, Settings checkbox; per character) and is in a party. Left out
   alone, in a raid (39 names don't fit a realtime shot's 1024 bytes) and
-  when any value is secret. Discord doesn't show it; it is for
-  `forward_url` receivers.
+  when any value is secret. In a battleground (a raid) it is the party you
+  queued with: remembered when the queue pops (`UPDATE_BATTLEFIELD_STATUS`
+  at `confirm`, `ns:NoteBattlefieldStatus`, still outside), kept only for
+  members in the battleground's raid (`GetRaidRosterInfo`, realm
+  stripped; `ns:BattlegroundParty`), forgotten once you're out. Discord
+  doesn't show it; it is for `forward_url` receivers.
 - Webhook for a character's events: `webhooks[<char key>]`, else
   `webhooks["*"]`, else the companion's `config.toml`. Set in game with
   `/doink webhook [here] <url>`; never print a full URL in chat.

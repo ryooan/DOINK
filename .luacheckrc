@@ -17,10 +17,10 @@ read_globals = {
   "bit", "C_AddOns", "C_CVar", "C_DeathRecap", "C_Item", "C_MountJournal", "C_PvP", "C_QuestLog",
   "C_Timer", "CreateFrame", "CreateSettingsListSectionHeaderInitializer",
   "DeathRecap_GetEvents", "DeathRecap_HasEvents", "GetAddOnMetadata",
-  "GetBattlefieldWinner", "GetCVar", "geterrorhandler", "GetInstanceInfo",
-  "GetItemInfo", "GetItemInfoInstant", "GetNumBattlefieldScores", "GetNumSkillLines",
+  "GetBattlefieldStatus", "GetBattlefieldWinner", "GetCVar", "geterrorhandler", "GetInstanceInfo",
+  "GetItemInfo", "GetItemInfoInstant", "GetNumBattlefieldScores", "GetNumGroupMembers", "GetNumSkillLines",
   "GetPhysicalScreenSize", "GetPlayerInfoByGUID", "GetProfessionInfo", "GetProfessions",
-  "GetRealmName", "GetSkillLineInfo", "GetSubZoneText", "GetTime",
+  "GetRaidRosterInfo", "GetRealmName", "GetSkillLineInfo", "GetSubZoneText", "GetTime",
   "GetTitleText", "GetZoneText", "IsInGroup", "IsInGuild", "IsInInstance",
   "IsInRaid", "issecretvalue", "LOOT_ITEM_SELF", "LOOT_ITEM_SELF_MULTIPLE",
   "MinimalSliderWithSteppersMixin", "NUM_CHAT_WINDOWS", "ReloadUI",
@@ -37,7 +37,8 @@ files["addon/tests/**"] = {
   ignore = { "131" }, -- unused global stubs are fine
   globals = {
     "C_DeathRecap", "C_PvP", "DOINK_WRITE_FIXTURE", "DeathRecap_GetEvents", "DeathRecap_HasEvents", "GetPlayerInfoByGUID",
-    "GetNumBattlefieldScores", "GetProfessionInfo", "GetProfessions", "issecretvalue",
+    "GetBattlefieldStatus", "GetNumBattlefieldScores", "GetNumGroupMembers", "GetProfessionInfo", "GetProfessions",
+    "GetRaidRosterInfo", "issecretvalue",
     "RequestBattlefieldScoreData", "RequestTimePlayed",
     "UnitIsFeignDeath",
   },

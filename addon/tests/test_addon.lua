@@ -951,6 +951,56 @@ test("group: off by default; on, every event lists the party; left out alone, in
   eq(ns:GetOption("general", "group"), false, "/doink group off")
 end)
 
+test("group: in a battleground, the party you queued with who are in its raid; nothing claimed otherwise", function()
+  local function quest() fire("QUEST_TURNED_IN", 7, 100, 0) end
+  slash("group on")
+  local status = "queued"
+  local roster = { "Flano", "Grakkor", "Somebody Else" }
+  GetBattlefieldStatus = function() return status end
+  GetNumGroupMembers = function() return #roster end
+  GetRaidRosterInfo = function(i) return roster[i] end
+  -- The queue pops while you're still outside in your party.
+  partyOn = true
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  status = "confirm"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  -- Inside: the battleground's raid. Mira didn't come in.
+  partyOn, inRaid, instanceKind, status = false, true, "pvp", "active"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  quest()
+  assert(has('"group":["Grakkor Highmountain (Shaman 24)"]'), "who's in: " .. last())
+  roster[2] = "Grakkor-Highmountain" -- a name with its realm still matches
+  quest()
+  assert(has('"group":["Grakkor Highmountain (Shaman 24)"]'), "realm: " .. last())
+  issecretvalue = function(v) return v == "Somebody Else" end
+  quest()
+  assert(not has('"group"'), "a secret roster name: " .. last())
+  issecretvalue = nil
+  -- Out again: your own party, and the remembered one is gone.
+  inRaid, instanceKind, status = false, "none", "none"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  partyOn = true
+  quest()
+  assert(has('"group":["Grakkor Highmountain (Shaman 24)","Mira (Mage 22)"]'), "outside: " .. last())
+  partyOn, inRaid, instanceKind = false, true, "pvp"
+  quest()
+  assert(not has('"group"'), "a battleground no queue pop was seen for: " .. last())
+  -- Queued alone: nothing.
+  inRaid, instanceKind = false, "none"
+  status = "confirm"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  inRaid, instanceKind, status = true, "pvp", "active"
+  quest()
+  assert(not has('"group"'), "alone: " .. last())
+  -- A raid that isn't a battleground: still left out.
+  instanceKind = "raid"
+  quest()
+  assert(not has('"group"'), "raid: " .. last())
+  GetBattlefieldStatus, GetNumGroupMembers, GetRaidRosterInfo = nil, nil, nil
+  inRaid, instanceKind = false, "none"
+  slash("group off")
+end)
+
 test("session: login and reload recorded, zoning ignored, logout recorded; never a realtime shot", function()
   local n = count()
   fire("PLAYER_ENTERING_WORLD", true, false)

@@ -364,10 +364,11 @@ end
 -- would take table.concat and the JSON encoder down.
 --
 -- Raids are left out on purpose: 39 names don't fit a realtime screenshot
--- (1024 bytes per shot).
+-- (1024 bytes per shot). The second value is the members' names alone, in
+-- the same order (for the battleground party below).
 function ns:PartyList()
   if IsInRaid() then return nil end
-  local list = {}
+  local list, names = {}, {}
   for i = 1, 4 do
     local unit = "party" .. i
     if UnitExists(unit) then
@@ -382,19 +383,74 @@ function ns:PartyList()
         local display = name .. (second and second ~= "" and (" " .. second) or "")
         local class = type(classFile) == "string" and TitleCase(classFile) or "?"
         list[#list + 1] = ("%s (%s %d)"):format(display, class, tonumber(level) or 0)
+        names[#names + 1] = name
       end
     end
+  end
+  if #list == 0 then return nil end
+  return list, names
+end
+
+-- In a battleground your party is part of the battleground's raid, so
+-- PartyList can't tell who you queued with. The party is remembered when a
+-- queue pops (UPDATE_BATTLEFIELD_STATUS with that battlefield at
+-- "confirm"), while you're still outside in it. Inside the battleground,
+-- `group` is that party, keeping only the members who are in the
+-- battleground's raid now (GetRaidRosterInfo, names without the realm).
+-- Left out when you queued alone, when the roster can't be read or a name
+-- is secret, and once you've left. At most 4 names, so it still fits a
+-- realtime screenshot.
+local queuedWith -- { list = { "Name Surname (Class Level)", ... }, names = { "Name", ... } }
+
+local function BaseName(name) return (name:gsub("%-.*$", "")) end
+
+function ns:NoteBattlefieldStatus(index)
+  if type(GetBattlefieldStatus) ~= "function" or type(index) ~= "number" then return end
+  local ok, status = pcall(GetBattlefieldStatus, index)
+  if not ok or ns.IsSecret(status) then return end
+  local _, kind = IsInInstance()
+  if kind == "pvp" then return end -- another queue popping inside keeps this one's party
+  if status == "confirm" then
+    -- A raid outside (a raid queued together) isn't listed: too many names.
+    local list, names = self:PartyList()
+    queuedWith = list and { list = list, names = names } or nil
+  elseif status == "none" then
+    queuedWith = nil
+  end
+end
+
+-- The remembered party members who are in this battleground's raid, or nil.
+function ns:BattlegroundParty()
+  local _, kind = IsInInstance()
+  if kind ~= "pvp" then
+    queuedWith = nil
+    return nil
+  end
+  if not queuedWith or type(GetRaidRosterInfo) ~= "function" or type(GetNumGroupMembers) ~= "function" then return nil end
+  local ok, count = pcall(GetNumGroupMembers)
+  if not ok or ns.IsSecret(count) or type(count) ~= "number" then return nil end
+  local here = {}
+  for i = 1, count do
+    local got, name = pcall(GetRaidRosterInfo, i)
+    if not got or ns.IsSecret(name) then return nil end
+    if type(name) == "string" then here[BaseName(name)] = true end
+  end
+  local list = {}
+  for i, name in ipairs(queuedWith.names) do
+    if here[BaseName(name)] then list[#list + 1] = queuedWith.list[i] end
   end
   if #list == 0 then return nil end
   return list
 end
 
 -- The optional `group` field (general.group, off by default): who else was
--- in your party when the event happened. Left out when the option is off,
--- when you're alone or in a raid, or when the client hides a name.
+-- in your party when the event happened; in a battleground, who you queued
+-- with (above). Left out when the option is off, when you're alone or in a
+-- raid that isn't a battleground, or when the client hides a name.
 function ns:Group()
   if not self:GetOption("general", "group") then return nil end
-  return self:PartyList()
+  if IsInRaid() then return self:BattlegroundParty() end
+  return (self:PartyList())
 end
 
 ------------------------------------------------------------------ emit
@@ -543,6 +599,8 @@ frame:SetScript("OnEvent", function(self, event, ...)
   else
     if event == "PLAYER_LEVEL_UP" then
       ns.knownLevel = ... -- before notifiers run, so their Emit sees it
+    elseif event == "UPDATE_BATTLEFIELD_STATUS" then
+      pcall(ns.NoteBattlefieldStatus, ns, ...) -- the party a queue popped for
     end
     Dispatch(event, ...)
   end
@@ -551,6 +609,7 @@ end)
 frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
 frame:RegisterEvent("PLAYER_LEVEL_UP") -- for ns.knownLevel, even if LevelUp is disabled
+pcall(frame.RegisterEvent, frame, "UPDATE_BATTLEFIELD_STATUS") -- the battleground party, even if Battleground is disabled
 
 ------------------------------------------------------------------ slash commands
 

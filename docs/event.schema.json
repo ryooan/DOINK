@@ -47,7 +47,7 @@
       "items": { "type": "string" },
       "minItems": 1,
       "maxItems": 4,
-      "description": "Who else was in the character's party, each as \"Name Surname (Class Level)\". Present only when the player turned it on (/doink group on) and was in a party; left out when alone, in a raid, or when the client hid a name."
+      "description": "Who else was in the character's party, each as \"Name Surname (Class Level)\". Present only when the player turned it on (/doink group on) and was in a party; in a battleground, the party it queued with, keeping those in the battleground now. Left out when alone, in any other raid, or when the client hid a name."
     },
     "type": {
       "type": "string",
