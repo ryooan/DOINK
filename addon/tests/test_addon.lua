@@ -1001,6 +1001,65 @@ test("group: in a battleground, the party you queued with who are in its raid; n
   slash("group off")
 end)
 
+test("premade: in a battleground, who led the group the queue popped for and its size, a raid included", function()
+  local function quest() fire("QUEST_TURNED_IN", 7, 100, 0) end
+  local status = "confirm"
+  local leader = "party2"
+  GetBattlefieldStatus = function() return status end
+  UnitIsGroupLeader = function(unit) return unit == leader end
+  GetNumGroupMembers = function() return 3 end
+  GetRaidRosterInfo = function() return nil end
+  -- A party of 3 led by Mira; the queue pops outside.
+  partyOn, inGroup = true, true
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  partyOn, inRaid, instanceKind, status = false, true, "pvp", "active"
+  quest()
+  assert(not has('"premade"'), "off without /doink group on: " .. last())
+  slash("group on")
+  quest()
+  assert(has('"premade":{"leader":"Mira","size":3}') or has('"premade":{"size":3,"leader":"Mira"}'), last())
+  -- Out, then a raid of 15 led by someone in it: queued as a raid, still one leader and a size.
+  inRaid, instanceKind, status = false, "none", "none"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  quest()
+  assert(not has('"premade"'), "outside a battleground: " .. last())
+  local exists, name = UnitExists, UnitName
+  UnitExists = function(unit) return unit == "player" or unit:match("^raid%d+$") ~= nil end
+  UnitName = function(unit)
+    if unit == "raid7" then return "Brannoc", "Ashvale" end
+    return name(unit)
+  end
+  leader, inRaid, status = "raid7", true, "confirm"
+  GetNumGroupMembers = function() return 15 end
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  instanceKind, status = "pvp", "active"
+  quest()
+  assert(has('"leader":"Brannoc Ashvale"') and has('"size":15'), "raid premade: " .. last())
+  assert(not has('"group"'), "no names list for a raid: " .. last())
+  -- The leader hidden: nothing claimed.
+  instanceKind, inRaid, status = "none", false, "none"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  inRaid, status = true, "confirm"
+  issecretvalue = function(v) return v == "Brannoc" end
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  issecretvalue = nil
+  instanceKind, status = "pvp", "active"
+  quest()
+  assert(not has('"premade"'), "secret leader: " .. last())
+  -- Queued alone: nothing.
+  instanceKind, inRaid, inGroup, status = "none", false, false, "none"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  status = "confirm"
+  fire("UPDATE_BATTLEFIELD_STATUS", 1)
+  instanceKind, inRaid, status = "pvp", true, "active"
+  quest()
+  assert(not has('"premade"'), "alone: " .. last())
+  UnitExists, UnitName = exists, name
+  GetBattlefieldStatus, UnitIsGroupLeader, GetNumGroupMembers, GetRaidRosterInfo = nil, nil, nil, nil
+  inRaid, inGroup, instanceKind = false, false, "none"
+  slash("group off")
+end)
+
 test("session: login and reload recorded, zoning ignored, logout recorded; never a realtime shot", function()
   local n = count()
   fire("PLAYER_ENTERING_WORLD", true, false)

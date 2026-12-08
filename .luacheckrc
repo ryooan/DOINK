@@ -26,7 +26,7 @@ read_globals = {
   "MinimalSliderWithSteppersMixin", "NUM_CHAT_WINDOWS", "ReloadUI",
   "RequestBattlefieldScoreData", "RequestTimePlayed", "Screenshot",
   "SendChatMessage", "SetCVar", "Settings", "SKILL_RANK_UP", "time",
-  "UIParent", "UnitClass", "UnitExists", "UnitFactionGroup", "UnitGUID",
+  "UIParent", "UnitClass", "UnitExists", "UnitFactionGroup", "UnitGUID", "UnitIsGroupLeader",
   "UnitIsFeignDeath", "UnitLevel", "UnitName",
 }
 
@@ -40,6 +40,6 @@ files["addon/tests/**"] = {
     "GetBattlefieldStatus", "GetNumBattlefieldScores", "GetNumGroupMembers", "GetProfessionInfo", "GetProfessions",
     "GetRaidRosterInfo", "issecretvalue",
     "RequestBattlefieldScoreData", "RequestTimePlayed",
-    "UnitIsFeignDeath",
+    "UnitIsFeignDeath", "UnitIsGroupLeader",
   },
 }

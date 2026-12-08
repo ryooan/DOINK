@@ -189,6 +189,11 @@ Rules:
   members in the battleground's raid (`GetRaidRosterInfo`, realm
   stripped; `ns:BattlegroundParty`), forgotten once you're out. Discord
   doesn't show it; it is for `forward_url` receivers.
+- `premade` (same option): in a battleground, `{ leader, size }` of the
+  group the queue popped for, any size, a raid included (`PremadeNow` at
+  `confirm`: `UnitIsGroupLeader` over party1-4 or raid1-N; `ns:Premade`).
+  Players with the same leader in the same battleground at the same time
+  were in one match. Left out alone, outside, or with a secret leader name.
 - Webhook for a character's events: `webhooks[<char key>]`, else
   `webhooks["*"]`, else the companion's `config.toml`. Set in game with
   `/doink webhook [here] <url>`; never print a full URL in chat.

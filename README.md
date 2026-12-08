@@ -440,7 +440,8 @@ as the addon recorded it:
 ```
 
 `played` (total seconds played) is there only with `/doink played on`,
-and `group` (your party members) only with `/doink group on`.
+and `group` (your party members) and `premade` (in a battleground, who led
+the group you queued with, and its size) only with `/doink group on`.
 
 Every field of every event type is described, with an example each, in
 the [event reference](https://github.com/ryan-flan/DOINK/blob/main/docs/events.md);

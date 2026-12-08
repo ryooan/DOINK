@@ -404,6 +404,44 @@ local queuedWith -- { list = { "Name Surname (Class Level)", ... }, names = { "N
 
 local function BaseName(name) return (name:gsub("%-.*$", "")) end
 
+-- The premade a battleground queue popped for (`premade`, with the party
+-- option): the group's leader as "Name Surname" and the group's size then,
+-- for a group of any size (a 40-player raid included; the party list above
+-- stops at a party). A premade enters the same match together, so two
+-- players with the same leader in the same battleground at the same time
+-- were in one match. nil alone, or when the leader can't be read.
+local premadeAt -- { leader = "Name Surname", size = n }
+
+local function FullName(unit)
+  local name, second = UnitName(unit)
+  if ns.IsSecret(name) or ns.IsSecret(second) or type(name) ~= "string" then return nil end
+  return name .. (type(second) == "string" and second ~= "" and (" " .. second) or "")
+end
+
+local function PremadeNow()
+  if not IsInGroup() or type(UnitIsGroupLeader) ~= "function" or type(GetNumGroupMembers) ~= "function" then
+    return nil
+  end
+  local ok, size = pcall(GetNumGroupMembers)
+  if not ok or ns.IsSecret(size) or type(size) ~= "number" or size < 2 then return nil end
+  local units = { "player" }
+  if IsInRaid() then
+    for i = 1, size do units[#units + 1] = "raid" .. i end
+  else
+    for i = 1, 4 do units[#units + 1] = "party" .. i end
+  end
+  for _, unit in ipairs(units) do
+    if UnitExists(unit) then
+      local got, leads = pcall(UnitIsGroupLeader, unit)
+      if got and not ns.IsSecret(leads) and leads then
+        local leader = FullName(unit)
+        return leader and { leader = leader, size = size } or nil
+      end
+    end
+  end
+  return nil
+end
+
 function ns:NoteBattlefieldStatus(index)
   if type(GetBattlefieldStatus) ~= "function" or type(index) ~= "number" then return end
   local ok, status = pcall(GetBattlefieldStatus, index)
@@ -414,9 +452,22 @@ function ns:NoteBattlefieldStatus(index)
     -- A raid outside (a raid queued together) isn't listed: too many names.
     local list, names = self:PartyList()
     queuedWith = list and { list = list, names = names } or nil
+    premadeAt = PremadeNow()
   elseif status == "none" then
-    queuedWith = nil
+    queuedWith, premadeAt = nil, nil
   end
+end
+
+-- The premade the battleground was queued with (above), or nil: only with
+-- the party option on, and only inside the battleground.
+function ns:Premade()
+  local _, kind = IsInInstance()
+  if kind ~= "pvp" then
+    premadeAt = nil
+    return nil
+  end
+  if not self:GetOption("general", "group") then return nil end
+  return premadeAt
 end
 
 -- The remembered party members who are in this battleground's raid, or nil.
@@ -496,6 +547,7 @@ function ns:Emit(eventType, data, isTest, filtered)
     level = level,
     played = self:Played(), -- nil leaves the field out
     group = self:Group(), -- nil leaves the field out
+    premade = self:Premade(), -- nil leaves the field out
     type = eventType,
     data = data or {},
   }

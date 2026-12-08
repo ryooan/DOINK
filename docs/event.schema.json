@@ -49,6 +49,15 @@
       "maxItems": 4,
       "description": "Who else was in the character's party, each as \"Name Surname (Class Level)\". Present only when the player turned it on (/doink group on) and was in a party; in a battleground, the party it queued with, keeping those in the battleground now. Left out when alone, in any other raid, or when the client hid a name."
     },
+    "premade": {
+      "type": "object",
+      "required": ["leader", "size"],
+      "properties": {
+        "leader": { "type": "string", "description": "The group's leader, as \"Name Surname\"." },
+        "size": { "type": "integer", "minimum": 2, "description": "How many were in the group when the queue popped." }
+      },
+      "description": "In a battleground, the group the queue popped for, of any size. Present only when the player turned the party option on (/doink group on) and queued as a group; left out alone, outside a battleground, or when the client hid the leader's name."
+    },
     "type": {
       "type": "string",
       "description": "What happened; decides the shape of data.",
